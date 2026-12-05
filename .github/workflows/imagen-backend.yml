@@ -36,7 +36,7 @@ env:
 jobs:
   publicar:
     name: Construir y publicar
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v4
 
@@ -65,7 +65,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: backend
-          platforms: linux/amd64
+          platforms: linux/arm64
           # En un pull request se construye para validar el Dockerfile, y la
           # imagen se carga en el runner para poder medirla, pero no se sube.
           push: ${{ github.event_name != 'pull_request' }}
@@ -93,7 +93,7 @@ jobs:
             bytes=$(echo "$raw" | jq '[.layers[]?.size] | add // 0')
             if [ "$bytes" = "0" ]; then
               digest=$(echo "$raw" | jq -r '.manifests[]
-                | select(.platform.os == "linux" and .platform.architecture == "amd64")
+                | select(.platform.os == "linux" and .platform.architecture == "arm64")
                 | .digest' | head -1)
               bytes=$(docker buildx imagetools inspect "$IMAGEN@$digest" --raw | jq '[.layers[].size] | add')
             fi
