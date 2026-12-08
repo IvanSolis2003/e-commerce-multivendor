@@ -1,61 +1,94 @@
-# 🚀 Getting started with Strapi
+# E-Shop Multivendedor
 
-Strapi comes with a full featured [Command Line Interface](https://docs.strapi.io/dev-docs/cli) (CLI) which lets you scaffold and manage your project in seconds.
+Marketplace donde varias tiendas publican sus productos y los clientes compran en un solo lugar.
 
-### `develop`
+**[Ver la demo](https://ecommerce.iasmtech.com)**
 
-Start your Strapi application with autoReload enabled. [Learn more](https://docs.strapi.io/dev-docs/cli#strapi-develop)
+## Qué se puede hacer
 
+- Recorrer productos, categorías y tiendas.
+- Ver la ficha de cada producto, con especificaciones y reseñas.
+- Registrarse, iniciar sesión y armar un carrito.
+- Crear un pedido y revisar el historial.
+- Postular como vendedor.
+- Administrar catálogo, vendedores y pedidos desde el panel de Strapi.
+
+Es un proyecto de portafolio con datos de demostración. No tiene pasarela de pago: los pedidos quedan registrados como pendientes.
+
+## Tecnologías
+
+| Parte | Tecnologías |
+|---|---|
+| Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS 4 |
+| Backend | Strapi 5, Node.js, TypeScript |
+| Datos | PostgreSQL (Neon), imágenes en Cloudinary |
+| Infraestructura | Docker, Caddy, Oracle Cloud (ARM), Vercel |
+| Automatización | GitHub Actions y GitHub Container Registry |
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+    U[Navegador] --> F[Next.js en Vercel]
+    F --> C[Caddy con HTTPS]
+    U --> C
+    C --> S[Strapi en Docker]
+    S --> D[(PostgreSQL en Neon)]
+    S --> I[Cloudinary]
+    G[GitHub Actions] -->|imagen ARM| R[GHCR] --> S
 ```
+
+## Decisiones técnicas
+
+- **Los importes se calculan en el servidor.** El precio, el total y el estado de pago que envíe el navegador se descartan, para que nadie pueda registrar un pedido pagado en cero.
+- **Cada usuario ve solo sus pedidos**, incluidas las líneas de cada uno.
+- **El stock se descuenta** al agregar líneas a un pedido.
+- **El servidor no compila.** GitHub Actions construye la imagen y la instancia solo la descarga.
+- **La base puede suspenderse** cuando no hay visitas, para no gastar cómputo de más.
+
+## Ejecutar en local
+
+Necesitas Node.js 20 o superior, una base PostgreSQL que acepte conexiones SSL (por ejemplo, una gratuita de Neon) y una cuenta de Cloudinary.
+
+**Backend**
+
+```bash
+cd backend
+cp .env.example .env
+npm install
 npm run develop
-# or
-yarn develop
 ```
 
-### `start`
+Completa el `.env` antes de arrancar y agrega también `ENCRYPTION_KEY`. El panel queda en `http://localhost:1337/admin`.
 
-Start your Strapi application with autoReload disabled. [Learn more](https://docs.strapi.io/dev-docs/cli#strapi-start)
+Con una base nueva, habilita en **Settings → Users & Permissions → Roles** las lecturas públicas de productos, categorías, vendedores y reseñas.
 
-```
-npm run start
-# or
-yarn start
-```
+**Frontend**
 
-### `build`
-
-Build your admin panel. [Learn more](https://docs.strapi.io/dev-docs/cli#strapi-build)
-
-```
-npm run build
-# or
-yarn build
+```bash
+cd frontend
+cp .env.local.example .env.local
+npm install
+npm run dev
 ```
 
-## ⚙️ Deployment
+En `.env.local`, usa `NEXT_PUBLIC_API_URL=http://localhost:1337`. La tienda queda en `http://localhost:3000`.
 
-Strapi gives you many possible deployment options for your project including [Strapi Cloud](https://cloud.strapi.io). Browse the [deployment section of the documentation](https://docs.strapi.io/dev-docs/deployment) to find the best solution for your use case.
+## Estructura
 
 ```
-yarn strapi deploy
+backend/    API y panel de administración (Strapi)
+frontend/   Tienda (Next.js)
+deploy/     Docker Compose, Caddy y script de actualización
+docs/       Guías de despliegue y migración
 ```
 
-## 📚 Learn more
+## Documentación
 
-- [Resource center](https://strapi.io/resource-center) - Strapi resource center.
-- [Strapi documentation](https://docs.strapi.io) - Official Strapi documentation.
-- [Strapi tutorials](https://strapi.io/tutorials) - List of tutorials made by the core team and the community.
-- [Strapi blog](https://strapi.io/blog) - Official Strapi blog containing articles made by the Strapi team and the community.
-- [Changelog](https://strapi.io/changelog) - Find out about the Strapi product updates, new features and general improvements.
+- [Despliegue en Oracle Cloud](docs/despliegue-oracle.md)
+- [Migración de la base de datos a Neon](docs/migracion-bd-neon.md)
+- [Despliegue anterior en AWS EC2](docs/despliegue-ec2.md)
 
-Feel free to check out the [Strapi GitHub repository](https://github.com/strapi/strapi). Your feedback and contributions are welcome!
+## Autor
 
-## ✨ Community
-
-- [Discord](https://discord.strapi.io) - Come chat with the Strapi community including the core team.
-- [Forum](https://forum.strapi.io/) - Place to discuss, ask questions and find answers, show your Strapi project and get feedback or just talk with other Community members.
-- [Awesome Strapi](https://github.com/strapi/awesome-strapi) - A curated list of awesome things related to Strapi.
-
----
-
-<sub>🤫 Psst! [Strapi is hiring](https://strapi.io/careers).</sub>
+**Iván Solís** · [Portafolio](https://dev.iasmtech.com) · [GitHub](https://github.com/IvanSolis2003)
